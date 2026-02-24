@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<!--
+  Browser Control HID Layer — Project Landing Page
+  
+  This is the public-facing website for the Browser Control HID Layer project.
+  It explains what the project does, how it works, and links to the GitHub repo.
+  
+  Deployed via Cloudflare Pages connected to the GitHub repo.
+  The design is dark-themed, modern, and marketing-polished.
+  Single HTML file — no build step, no dependencies, instant deploy.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser Control HID Layer — AI Browser Automation Without Vision Models</title>
+    <meta name="description" content="An open-source MCP server that lets AI agents interact with any website using element discovery and OS-level mouse control. No screenshots. No vision models. No site cooperation.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #12122a;
+            --bg-card: #1a1a3e;
+            --accent: #e94560;
+            --accent-glow: rgba(233, 69, 96, 0.3);
+            --text-primary: #eaeaff;
+            --text-secondary: #8892b0;
+            --text-muted: #5a6a8a;
+            --border: #1e1e4a;
+            --code-bg: #0d0d24;
+            --green: #00d26a;
+            --blue: #53a8f9;
+            --purple: #c678dd;
+            --orange: #f0a500;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Subtle animated gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(83, 168, 249, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(198, 120, 221, 0.04) 0%, transparent 40%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============ NAV ============ */
+        nav {
+            padding: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: var(--text-primary); }
+
+        /* ============ HERO ============ */
+        .hero {
+            padding: 100px 0 80px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            font-weight: 500;
+        }
+
+        .hero-badge span { color: var(--green); }
+
+        h1 {
+            font-size: clamp(36px, 5vw, 58px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 24px;
+        }
+
+        h1 .accent { color: var(--accent); }
+
+        .hero-subtitle {
+            font-size: 19px;
+            color: var(--text-secondary);
+            max-width: 680px;
+            margin: 0 auto 40px;
+            line-height: 1.65;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            background: #d13a54;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 30px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: var(--bg-secondary);
+        }
+
+        /* ============ COMPARISON ============ */
+        .comparison {
+            padding: 80px 0;
+        }
+
+        .section-label {
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+        }
+
+        .section-desc {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 48px;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .compare-card {
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .compare-card.old {
+            background: linear-gradient(135deg, #1a0a0a 0%, #120a0a 100%);
+            border-color: #3a1a1a;
+        }
+
+        .compare-card.new {
+            background: linear-gradient(135deg, #0a1a2a 0%, #0a1220 100%);
+            border-color: #1a3a5a;
+        }
+
+        .compare-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .compare-card.old h3 { color: #ff6b6b; }
+        .compare-card.new h3 { color: var(--green); }
+
+        .compare-list {
+            list-style: none;
+        }
+
+        .compare-list li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .compare-list li::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 7px;
+            flex-shrink: 0;
+        }
+
+        .compare-card.old .compare-list li::before { background: #ff6b6b; }
+        .compare-card.new .compare-list li::before { background: var(--green); }
+
+        /* ============ HOW IT WORKS ============ */
+        .how-it-works {
+            padding: 80px 0;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: border-color 0.2s;
+        }
+
+        .step-card:hover { border-color: var(--accent); }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        .step-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .step-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ============ CODE EXAMPLE ============ */
+        .code-section {
+            padding: 80px 0;
+        }
+
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .code-block .comment { color: var(--text-muted); }
+        .code-block .keyword { color: var(--purple); }
+        .code-block .string { color: var(--green); }
+        .code-block .function { color: var(--blue); }
+        .code-block .number { color: var(--orange); }
+
+        /* ============ FEATURES ============ */
+        .features {
+            padding: 80px 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        /* ============ CTA ============ */
+        .cta {
+            padding: 80px 0 100px;
+            text-align: center;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, var(--bg-card) 0%, #1a1040 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 64px 48px;
+        }
+
+        .cta h2 { margin-bottom: 16px; }
+
+        .cta p {
+            color: var(--text-secondary);
+            font-size: 17px;
+            margin-bottom: 32px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            padding: 32px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        footer a { color: var(--text-secondary); text-decoration: none; }
+        footer a:hover { color: var(--accent); }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .compare-grid, .steps-grid, .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero { padding: 60px 0 50px; }
+            h1 { font-size: 32px; }
+            .code-block { font-size: 12px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <nav>
+        <a href="/" class="nav-logo">Browser Control HID Layer</a>
+        <ul class="nav-links">
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="https://github.com/buildngrowsv/browser-control-hid-layer-website" target="_blank">GitHub</a></li>
+        </ul>
+    </nav>
+</div>
+
+<div class="container">
+    <section class="hero">
+        <div class="hero-badge"><span>&#9679;</span> Open Source &mdash; macOS First</div>
+        <h1>AI Browser Control<br>Without <span class="accent">Vision Models</span></h1>
+        <p class="hero-subtitle">
+            An MCP server that discovers every interactive element on any webpage 
+            and clicks them with real OS-level mouse movements. No screenshots. 
+            No site cooperation. Completely invisible to anti-bot systems.
+        </p>
+        <div class="hero-buttons">
+            <a href="https://github.com/buildngrowsv/browser-control-hid-layer-website" class="btn btn-primary" target="_blank">
+                View on GitHub
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary">
+                See How It Works
+            </a>
+        </div>
+    </section>
+</div>
+
+<div class="container">
+    <section class="comparison">
+        <div class="section-label">The Problem</div>
+        <h2>Screenshot + Vision is Expensive and Slow</h2>
+        <p class="section-desc">
+            Current AI browser agents take screenshots and use vision models to find buttons. 
+            We skip all of that.
+        </p>
+        <div class="compare-grid">
+            <div class="compare-card old">
+                <h3>Screenshot + Vision Approach</h3>
+                <ul class="compare-list">
+                    <li>Take full-page screenshot every action</li>
+                    <li>Send image to vision model (GPT-4V, Claude)</li>
+                    <li>~2-5 seconds per action minimum</li>
+                    <li>~$0.01-0.03 per screenshot analysis</li>
+                    <li>Imprecise click coordinates from vision</li>
+                    <li>Fails on dynamic content, modals, dropdowns</li>
+                </ul>
+            </div>
+            <div class="compare-card new">
+                <h3>Element Discovery + Smart Mouse</h3>
+                <ul class="compare-list">
+                    <li>Read the accessibility tree directly (~0.1s)</li>
+                    <li>Elements returned as structured text (free)</li>
+                    <li>~0.3 seconds per action including mouse move</li>
+                    <li>$0.00 for element discovery</li>
+                    <li>Pixel-perfect coordinates from the OS</li>
+                    <li>Works on any page including SPAs and modals</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="container">
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-label">Architecture</div>
+        <h2>How It Works</h2>
+        <p class="section-desc">
+            Three layers working together to give AI agents full browser control.
+        </p>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Discover Elements</h3>
+                <p>
+                    The macOS Accessibility API exposes every button, link, and input field 
+                    in Chrome — with exact screen coordinates. No JavaScript injection. 
+                    No browser extension. The website cannot detect this.
+                </p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>Agent Decides</h3>
+                <p>
+                    Elements are presented to the AI agent as a numbered text list. 
+                    The agent picks which element to interact with — just like a human 
+                    reading a page and deciding what to click.
+                </p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Physical Mouse Click</h3>
+                <p>
+                    A compiled Swift binary uses CGEvent to move the real OS cursor 
+                    with human-like acceleration, micro-jitter, and timing. The browser 
+                    sees <code>isTrusted: true</code> events.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="container">
+    <section class="code-section">
+        <div class="section-label">Usage</div>
+        <h2>Simple CLI Interface</h2>
+        <p class="section-desc">Discover elements and click them in two commands.</p>
+        <div class="code-block">
+            <span class="comment"># Discover all interactive elements on the active Chrome tab</span><br>
+            <span class="function">python3</span> fast_ax_discovery.py <span class="string">discover</span><br><br>
+            <span class="comment"># Output:</span><br>
+            <span class="comment"># [  0] BUTTON  "Sign In"       screen(450, 320)</span><br>
+            <span class="comment"># [  1] LINK    "Create Account" screen(450, 370)</span><br>
+            <span class="comment"># [  2] TEXTFIELD "Email"        screen(450, 280)</span><br><br>
+            <span class="comment"># Click element #1 with smooth human-like mouse movement</span><br>
+            <span class="function">python3</span> fast_ax_discovery.py <span class="string">click</span> <span class="number">1</span><br><br>
+            <span class="comment"># Type text into element #2</span><br>
+            <span class="function">python3</span> fast_ax_discovery.py <span class="string">type</span> <span class="string">"hello@example.com"</span>
+        </div>
+    </section>
+</div>
+
+<div class="container">
+    <section class="features" id="features">
+        <div class="section-label">Capabilities</div>
+        <h2>Key Features</h2>
+        <p class="section-desc">Built for real-world browser automation, not demos.</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">&#128270;</div>
+                <h3>Zero-Detection Element Discovery</h3>
+                <p>Uses macOS Accessibility API to read Chrome's element tree. The website has absolutely no way to detect this — no JS injection, no CDP flags, no extension fingerprint.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128433;</div>
+                <h3>Physical Mouse Control</h3>
+                <p>CGEvent-based mouse movement produces isTrusted: true events. Smooth acceleration curves and micro-jitter that pass Cloudflare Turnstile and reCAPTCHA behavioral analysis.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#9889;</div>
+                <h3>0.1s Element Discovery</h3>
+                <p>PyObjC walks Chrome's accessibility tree in ~100ms via native C API calls. Discovers 200+ elements on complex dashboards like Cloudflare, AWS, or GitHub.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128737;</div>
+                <h3>Session Safety Controls</h3>
+                <p>Automation overlay with ESC-to-abort, auto-timeout watchdog, and guaranteed state restoration if anything crashes. Your computer always returns to normal.</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="container">
+    <section class="cta">
+        <div class="cta-box">
+            <h2>Ready to Skip the Screenshots?</h2>
+            <p>Browser Control HID Layer is open source and free. Star the repo and start automating.</p>
+            <div class="hero-buttons">
+                <a href="https://github.com/buildngrowsv/browser-control-hid-layer-website" class="btn btn-primary" target="_blank">
+                    Star on GitHub
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<footer>
+    <div class="container">
+        <p>Browser Control HID Layer &mdash; Open Source &mdash; <a href="https://github.com/buildngrowsv/browser-control-hid-layer-website">GitHub</a></p>
+    </div>
+</footer>
+
+</body>
+</html>
